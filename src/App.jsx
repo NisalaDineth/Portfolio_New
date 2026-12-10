@@ -1,132 +1,60 @@
-﻿import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import projects from './data/gallery.json';
 import './App.css';
+import './gallery.css';
 import Icon from './components/Icon.jsx';
-const asset = src => `./${src.split('/').map(encodeURIComponent).join('/')}`;
-function youtubeEmbedUrl(value) {
- if (!value) return '';
- try {
-  const url = new URL(value);
-  if (url.hostname === 'youtu.be') return `https://www.youtube-nocookie.com/embed/${url.pathname.slice(1)}`;
-  const queryId = url.searchParams.get('v');
-  if (queryId) return `https://www.youtube-nocookie.com/embed/${queryId}`;
-  const parts = url.pathname.split('/').filter(Boolean);
-  const marker = parts.findIndex(part => ['shorts', 'embed', 'live'].includes(part));
-  return `https://www.youtube-nocookie.com/embed/${marker >= 0 ? parts[marker + 1] : parts.at(-1)}`;
- } catch { return `https://www.youtube-nocookie.com/embed/${value}`; }
-}
+
+const asset = (src) => src ? `./${src.split('/').map(encodeURIComponent).join('/')}` : '';
 const details = {
- 'Event logo designs': ['Nocturne', 'Event identity', 'A dramatic event identity built around expressive lettering, metallic texture, and a restrained red palette.'],
- '3 klean services - Business Card': ['3 Klean Services', 'Business card design', 'A coordinated front and back layout, balancing brand colour, contact information, and a scannable QR code.'],
- 'Wrist Band Designs': ['MITians', 'Merchandise design', 'One identity, explored across three wristband colourways. Typography and contrast keep the message clear at a small scale.'],
- 'Document cover designs': ['TEDx UoK', 'Editorial cover design', 'A proposal cover using bold scale, red-on-black contrast, and a clear typographic hierarchy.'],
- 'Sahasra ticket design': ['Sahasra', 'Ticket design', 'Three ticket artboards exploring a bold event identity and a clear, print-ready layout.'],
- 'Graduation Photography': ['Graduation portraits', 'Photo editing & colour', 'A portrait series exploring natural colour, soft backgrounds, and selective colour to draw attention to the moment.'],
- 'Self portrait edit': ['A study in light', 'Portrait editing', 'A personal portrait edit with warm highlights, deep shadows, and a considered colour treatment.'],
- 'Needs Campus Student Portal launch video - SaaS project demonstration': ['Needs Campus', 'Product launch film', 'A launch video introducing a student portal through a product demonstration. An example of my video editing work for a software project.'],
- 'THE MUSIC INSTITUTE OF TOMORROW': ['The Music Institute of Tomorrow', 'Campaign design', 'A bilingual campaign system for music classes, with instrument-led layouts, clear hierarchy, and a friendly visual language.'],
- 'Tomorrow Band Packages': ['Tomorrow Music', 'Package campaign', 'A set of polished package cards for a live band, balancing artist photography, pricing, and a clear service structure.'],
- 'Background loop created for GrandMaster': ['GrandMaster', 'Motion background', 'A looping visual treatment created for the GrandMaster programme.'],
- 'Background loop created for GrandMaster (2)': ['GrandMaster', 'Motion background', 'A second looping visual treatment created for the GrandMaster programme.'],
- 'GrandMaster contestant intro': ['GrandMaster', 'Contestant intro', 'A short contestant introduction edit with a broadcast-ready pace.'],
+  'Event logo designs': ['Nocturne', 'Branding', 'A dramatic event identity built around expressive lettering, metallic texture, and a restrained red palette.'],
+  '3 klean services - Business Card': ['3 Klean Services', 'Print design', 'A coordinated front and back layout balancing brand colour, contact information, and a scannable QR code.'],
+  'Wrist Band Designs': ['MITians', 'Merchandise', 'One identity explored across three wristband colourways.'],
+  'Document cover designs': ['TEDx UoK', 'Editorial', 'A proposal cover using bold scale, red-on-black contrast, and clear hierarchy.'],
+  'Sahasra ticket design': ['Sahasra', 'Print design', 'Three ticket artboards exploring a bold event identity and a clear, print-ready layout.'],
+  'Graduation Photography': ['Graduation portraits', 'Portraits', 'A portrait series exploring natural colour, soft backgrounds, and selective colour.'],
+  'Self portrait edit': ['A study in light', 'Portraits', 'A personal portrait edit with warm highlights, deep shadows, and considered colour treatment.'],
+  'Needs Campus Student Portal launch video - SaaS project demonstration': ['Needs Campus', 'Product film', 'A launch video introducing a student portal through a product demonstration.'],
+  'THE MUSIC INSTITUTE OF TOMORROW': ['The Music Institute of Tomorrow', 'Campaign', 'A bilingual campaign system for music classes, with instrument-led layouts and clear hierarchy.'],
+  'Tomorrow Band Packages': ['Tomorrow Music', 'Campaign', 'Polished package cards for a live band, balancing photography, pricing, and service structure.'],
+  'Background loop created for GrandMaster': ['GrandMaster', 'Motion', 'A looping visual treatment created for the GrandMaster programme.'],
+  'Background loop created for GrandMaster (2)': ['GrandMaster', 'Motion', 'A second looping visual treatment created for the GrandMaster programme.'],
+  'GrandMaster contestant intro': ['GrandMaster', 'Motion', 'A short contestant introduction edit with a broadcast-ready pace.'],
 };
 const chapters = [
- {id:'design',category:'Graphic design',title:'Graphic design',intro:'Identity, typography, and the details that bring a design together.',skills:'Event identities / Campaigns / Print layouts / Merchandise'},
- {id:'photography',category:'Photo editing',title:'Photo editing',intro:'A considered approach to colour, light, and the feeling of an image.',skills:'Portraits / Colour treatment / Selective colour'},
- {id:'motion',category:'Video editing',title:'Video editing',intro:'Turning a sequence of moments into a clear visual story.',skills:'Product demonstrations / Launch videos'},
- ...[...new Set(projects.map(p=>p.category))].filter(c=>!['Graphic design','Photo editing','Video editing'].includes(c)).map((c,i)=>({id:`other-${i}`,category:c,title:c,intro:'Further selected work.',skills:'Selected projects'})),
+  { id: 'design', category: 'Graphic design', title: 'Graphic design', skills: 'Event identities / Campaigns / Print layouts / Merchandise' },
+  { id: 'photography', category: 'Photo editing', title: 'Photo editing', skills: 'Portraits / Colour treatment / Selective colour' },
+  { id: 'motion', category: 'Video editing', title: 'Video editing', skills: 'Product demonstrations / Launch videos' },
+  ...[...new Set(projects.map((project) => project.category))].filter((category) => !['Graphic design', 'Photo editing', 'Video editing'].includes(category)).map((category, index) => ({ id: `other-${index}`, category, title: category, skills: 'Selected projects' })),
 ];
-function createSlides(category) {
- return projects.filter(p=>p.category===category).flatMap(p=>{
-  const [title,kind,description]=details[p.title]||[p.title,p.category,'A selection of my work.'];
-  if(p.title==='THE MUSIC INSTITUTE OF TOMORROW'){
-   const folders=new Map();
-   p.files.forEach(file=>{
-    const parts=file.src.split('/');
-    const classPackagesIndex=parts.indexOf('Class packages');
-    const folder=classPackagesIndex>=0?parts[classPackagesIndex+1]:'Selected designs';
-    const group=folders.get(folder)||[];
-    group.push(file);
-    folders.set(folder,group);
-   });
-   const groups=[...folders.entries()];
-   return groups.map(([folder,folderFiles],index)=>({title:folder,kind:`${title} · ${kind}`,description,files:folderFiles,part:index+1,total:groups.length}));
-  }
-  const files=p.title==='Graduation Photography'?[...p.files].sort((a,b)=>{
-   const order=['_DSC3212','_DSC3236','_DSC3297','_DSC3039','_DSC3059','_DSC3208'];
-   return order.indexOf(a.name)-order.indexOf(b.name);
-  }):p.files;
-  const pages=[];
-  const size=3;
-  for(let i=0;i<files.length;i+=size) pages.push({title,kind,description,files:files.slice(i,i+size),part:Math.floor(i/size)+1,total:Math.ceil(files.length/size)});
-  return pages;
- });
+function youtubeId(value) {
+  if (!value) return '';
+  try { const url = new URL(value); if (url.hostname === 'youtu.be') return url.pathname.slice(1); if (url.searchParams.get('v')) return url.searchParams.get('v'); const parts = url.pathname.split('/').filter(Boolean); const marker = parts.findIndex((part) => ['shorts', 'embed', 'live'].includes(part)); return marker >= 0 ? parts[marker + 1] : parts.at(-1); } catch { return value; }
 }
-function blockAssetAction(event) {
- if (event.target.closest?.('[data-protected-asset]')) event.preventDefault();
+function normalizeProject(project) { const [title, subcategory, description] = details[project.title] || [project.title, project.category, 'A selection of my work.']; return { ...project, title, subcategory, description, media: project.files.map((file, index) => ({ ...file, id: `${project.id}-${index}` })) }; }
+const normalizedProjects = projects.map(normalizeProject);
+function blockAssetAction(event) { if (event.target.closest?.('[data-protected-asset]')) event.preventDefault(); }
+function MediaThumbnail({ media, alt }) { const thumbnail = media.type === 'video' ? `https://i.ytimg.com/vi/${youtubeId(media.youtubeId)}/hqdefault.jpg` : asset(media.src); return <div className={`gallery-tile-media ${media.type}`}>{thumbnail ? <img data-protected-asset draggable="false" src={thumbnail} alt={alt} loading="lazy" decoding="async" /> : <span className="gallery-video-fallback" aria-hidden="true" />}{media.type === 'video' && <span className="media-play" aria-hidden="true">▶</span>}</div>; }
+function ProjectTile({ project, onOpen, index }) { const cover = project.media[0]; return <button className="gallery-tile" style={{ animationDelay: `${index * 0.045}s` }} onClick={() => onOpen(project, 0)} aria-label={`Open ${project.title}`}><MediaThumbnail media={cover} alt={project.title} /><span className="gallery-tile-overlay"><span>{project.title}</span><small>{project.subcategory}</small></span>{project.media.length > 1 && <span className="stack-indicator" aria-label={`${project.media.length} media items`}><span /><span /></span>}{project.media.length === 1 && cover.type === 'video' && <span className="tile-type">Video</span>}</button>; }
+function MediaViewer({ project, mediaIndex, projectsInView, onClose, onOpen }) {
+  const [index, setIndex] = useState(mediaIndex); const viewerRef = useRef(null); const media = project.media[index]; const projectIndex = projectsInView.findIndex((item) => item.id === project.id);
+  useEffect(() => setIndex(mediaIndex), [project.id, mediaIndex]);
+  const moveMedia = (delta) => setIndex((current) => (current + delta + project.media.length) % project.media.length);
+  const moveProject = (delta) => onOpen(projectsInView[(projectIndex + delta + projectsInView.length) % projectsInView.length], 0);
+  return <div className="viewer-backdrop" role="dialog" aria-modal="true" aria-label={`${project.title} presentation`} onClick={onClose}><div className="viewer" ref={viewerRef} onClick={(event) => event.stopPropagation()}><header className="viewer-header"><div><p className="overline">{project.subcategory}{project.media.length > 1 ? ` · ${index + 1} of ${project.media.length}` : ''}</p><h2>{project.title}</h2></div><button className="viewer-close" onClick={onClose} aria-label="Close project viewer">×</button></header><div className="viewer-stage">{media.type === 'video' ? (media.youtubeId ? <iframe src={`https://www.youtube-nocookie.com/embed/${youtubeId(media.youtubeId)}?rel=0`} title={`${project.title} video`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /> : <div className="video-placeholder"><strong>{project.title}</strong><span>Video coming soon on YouTube.</span></div>) : <img data-protected-asset draggable="false" src={asset(media.src)} alt={`${project.title} — ${media.name}`} /> }<button className="viewer-fullscreen" onClick={() => viewerRef.current?.requestFullscreen?.()} aria-label="View media full screen">⛶</button></div><div className="viewer-footer"><div className="viewer-copy"><p>{project.description}</p><span>{project.category} / {project.subcategory}</span></div><div className="viewer-controls"><button onClick={() => moveProject(-1)} aria-label="Previous project">← Project</button>{project.media.length > 1 && <><button onClick={() => moveMedia(-1)} aria-label="Previous media">‹</button><button onClick={() => moveMedia(1)} aria-label="Next media">›</button></>}<button onClick={() => moveProject(1)} aria-label="Next project">Project →</button></div></div>{project.media.length > 1 && <div className="viewer-strip" aria-label="Project media">{project.media.map((item, itemIndex) => <button key={item.id} className={itemIndex === index ? 'active' : ''} onClick={() => setIndex(itemIndex)} aria-label={`Show media ${itemIndex + 1}`}><MediaThumbnail media={item} alt="" /></button>)}</div>}</div></div>;
 }
-function ProtectedImage({file, alt}) {
- return <img data-protected-asset draggable="false" src={asset(file.src)} alt={alt} loading="lazy" decoding="async" />;
+function Gallery({ chapter }) {
+  const [subcategory, setSubcategory] = useState('All'); const [viewer, setViewer] = useState(null);
+  const visibleProjects = useMemo(() => normalizedProjects.filter((project) => project.category === chapter.category && (subcategory === 'All' || project.subcategory === subcategory)), [chapter.category, subcategory]);
+  const subcategories = useMemo(() => ['All', ...new Set(normalizedProjects.filter((project) => project.category === chapter.category).map((project) => project.subcategory))], [chapter.category]);
+  useEffect(() => setSubcategory('All'), [chapter.category]);
+  useEffect(() => { const closeOnBack = () => setViewer(null); window.addEventListener('popstate', closeOnBack); return () => window.removeEventListener('popstate', closeOnBack); }, []);
+  const openViewer = (project, mediaIndex = 0) => { window.history.pushState({ portfolioViewer: true }, ''); setViewer({ project, mediaIndex }); };
+  const closeViewer = () => { if (window.history.state?.portfolioViewer) window.history.back(); else setViewer(null); };
+  return <section className="chapter" aria-labelledby={`${chapter.id}-title`}><h2 className="sr-only" id={`${chapter.id}-title`}>{chapter.title}</h2><div className="gallery-toolbar"><p className="chapter-skills">{chapter.skills}</p>{subcategories.length > 2 && <div className="subcategory-filter" aria-label={`${chapter.title} subcategories`}>{subcategories.map((item) => <button key={item} className={subcategory === item ? 'active' : ''} onClick={() => setSubcategory(item)}>{item}</button>)}</div>}</div><div className="media-grid" aria-live="polite">{visibleProjects.map((project, index) => <ProjectTile key={project.id} project={project} index={index} onOpen={openViewer} />)}</div>{!visibleProjects.length && <p className="gallery-empty">No projects in this selection yet.</p>}{viewer && <MediaViewer project={viewer.project} mediaIndex={viewer.mediaIndex} projectsInView={visibleProjects} onClose={closeViewer} onOpen={(project, mediaIndex) => setViewer({ project, mediaIndex })} />}</section>;
 }
-function ProtectedVideo({file, title}) {
- if (!file.youtubeId) return <div className="video-placeholder" data-protected-asset><strong>{title}</strong><span>Video coming soon on YouTube.</span></div>;
- return <div className="youtube-frame"><iframe src={`${youtubeEmbedUrl(file.youtubeId)}?rel=0`} title={`${title} video`} loading="lazy" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" allowFullScreen /></div>;
+export default function App() {
+  const [active, setActive] = useState(chapters[0].id); const chapter = chapters.find((item) => item.id === active);
+  useEffect(() => { document.addEventListener('contextmenu', blockAssetAction); document.addEventListener('dragstart', blockAssetAction); return () => { document.removeEventListener('contextmenu', blockAssetAction); document.removeEventListener('dragstart', blockAssetAction); }; }, []);
+  function selectTab(event, index) { const delta = { ArrowRight: 1, ArrowLeft: -1 }[event.key]; let target; if (delta !== undefined) target = index + delta; else if (event.key === 'Home') target = 0; else if (event.key === 'End') target = chapters.length - 1; else return; event.preventDefault(); target = (target + chapters.length) % chapters.length; setActive(chapters[target].id); event.currentTarget.parentElement.children[target].focus(); }
+  return <><a className="skip" href="#work">Skip to portfolio</a><div className="workspace"><aside className="profile"><div className="profile-top"><span className="monogram">nd<span>.</span></span><span className="overline">Creative portfolio</span></div><div className="profile-intro"><div className="portrait-scene"><img data-protected-asset draggable="false" className="avatar" src={asset('profile.png')} alt="Nisala Dineth" /><span className="floating-tile tile-design" aria-hidden="true"><Icon name="design" /></span><span className="floating-tile tile-photo" aria-hidden="true"><Icon name="photography" /></span><span className="floating-tile tile-video" aria-hidden="true"><Icon name="motion" /></span></div><div className="specialties"><span>Design</span><span>Photo</span><span>Video</span></div><h1>Nisala <br />Dineth<span>.</span></h1><p className="role">Designer. Editor.<br />Visual storyteller.</p><p className="bio">I shape identities, refine images, and bring stories into motion.</p></div><div className="profile-bottom"><p className="overline">Have a project in mind?</p><a className="contact" href="https://mail.google.com/mail/?view=cm&fs=1&to=nisaladineth2001%40gmail.com" target="_blank" rel="noreferrer"><Icon name="mail" /> Let’s collaborate <Icon name="arrow" /></a><a className="email" href="https://mail.google.com/mail/?view=cm&fs=1&to=nisaladineth2001%40gmail.com" target="_blank" rel="noreferrer">nisaladineth2001@gmail.com</a><a className="email" href="https://wa.me/94781279894" target="_blank" rel="noreferrer">WhatsApp: 0781279894</a></div></aside><main className="work-panel" id="work"><header className="work-header"><div><p className="overline">A selection of what I do</p><h2>Selected <span>work.</span></h2></div><span className="edition">2026 <span>©</span></span></header><div className="collection-bar"><div role="tablist" aria-label="Work disciplines">{chapters.map((item, index) => <button key={item.id} id={`tab-${item.id}`} role="tab" aria-selected={active === item.id} aria-controls={`panel-${item.id}`} tabIndex={active === item.id ? 0 : -1} onClick={() => setActive(item.id)} onKeyDown={(event) => selectTab(event, index)}><Icon name={item.id} />{item.id === 'design' ? 'Design' : item.id === 'photography' ? 'Photo' : item.id === 'motion' ? 'Video' : item.title}<span>{String(normalizedProjects.filter((project) => project.category === item.category).length).padStart(2, '0')}</span></button>)}</div></div><div id={`panel-${active}`} role="tabpanel" aria-labelledby={`tab-${active}`}><Gallery key={active} chapter={chapter} /></div><footer><span>Thoughtfully made. Personally selected.</span><span>Design / Image / Motion</span></footer></main></div></>;
 }
-function Chapter({chapter}) {
- const slides=createSlides(chapter.category);
- const [index,setIndex]=useState(0);
- const touch=useRef(null);
- if(!slides.length)return null;
- const slide=slides[index];
- const move=delta=>setIndex(current=>(current+delta+slides.length)%slides.length);
- return <section className="chapter" id={chapter.id} aria-labelledby={`${chapter.id}-title`}>
-  <h2 className="sr-only" id={`${chapter.id}-title`}>{chapter.title}</h2>
-  <div className="carousel" role="region" aria-roledescription="carousel" aria-label={`${chapter.title} collection`}>
-   <div className={`stage ${chapter.id} count-${slide.files.length} ${slide.files[0].type}`} tabIndex={slides.length>1?0:undefined} aria-label={`${slide.title}. ${slides.length>1?'Use left and right arrow keys to browse.':''}`}
-    onKeyDown={e=>{if(e.target!==e.currentTarget)return;if(e.key==='ArrowRight'){e.preventDefault();move(1);}if(e.key==='ArrowLeft'){e.preventDefault();move(-1);}}}
-    onTouchStart={e=>{if(e.target.closest('video,a,button'))return;touch.current={x:e.touches[0].clientX,y:e.touches[0].clientY};}}
-    onTouchEnd={e=>{if(!touch.current)return;const dx=e.changedTouches[0].clientX-touch.current.x;const dy=e.changedTouches[0].clientY-touch.current.y;if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy))move(dx<0?1:-1);touch.current=null;}}>
-    <div className="slide-media" key={index} role="group" aria-roledescription="slide" aria-label={`${index+1} of ${slides.length}: ${slide.title}`}>
-     {slide.files.map(f=>f.type==='image'?<ProtectedImage key={f.src} file={f} alt={`${slide.title} — ${f.name}`}/>:f.type==='video'?<ProtectedVideo key={f.src} file={f} title={slide.title}/>:<div className="document-slide" data-protected-asset key={f.src}><span className="overline">Print design / PDF</span><strong>{slide.title}</strong><span className="protected-note">Protected preview · source file not downloadable</span></div>)}
-    </div>
-   </div>
-   <div className="slide-details"><div className="slide-copy" aria-live="polite" aria-atomic="true"><p className="overline">{slide.kind}{slide.total>1?` · Series ${slide.part}/${slide.total}`:''}</p><h3>{slide.title}</h3><p className="description">{slide.description}</p></div><div className="slide-controls"><span className="counter">{String(index+1).padStart(2,'0')} <span>/ {String(slides.length).padStart(2,'0')}</span></span>{slides.length>1&&<div className="arrows"><button onClick={()=>move(-1)} aria-label={`Previous ${chapter.title.toLowerCase()} slide`}><Icon name="previous" /></button><button onClick={()=>move(1)} aria-label={`Next ${chapter.title.toLowerCase()} slide`}><Icon name="next" /></button></div>}</div></div>
-   {slides.length>1&&<div className="slide-progress" aria-label={`Choose ${chapter.title.toLowerCase()} slide`}>{slides.map((s,i)=><button key={`${s.title}-${s.part}`} onClick={()=>setIndex(i)} aria-label={`Show ${s.title}${s.total>1?` series ${s.part}`:''}`} aria-current={i===index?'true':undefined}><span/></button>)}</div>}
-  </div><p className="chapter-skills">{chapter.skills}</p>
- </section>;
-}
-export default function App(){
- const [active,setActive]=useState(chapters[0].id);
- const chapter=chapters.find(c=>c.id===active);
- useEffect(()=>{
-  document.addEventListener('contextmenu',blockAssetAction);
-  document.addEventListener('dragstart',blockAssetAction);
-  return ()=>{
-   document.removeEventListener('contextmenu',blockAssetAction);
-   document.removeEventListener('dragstart',blockAssetAction);
-  };
- },[]);
- const portrait={src:'profile.png'};
- function selectTab(event,index){
-  const keys={ArrowRight:1,ArrowLeft:-1};
-  let next;
-  if(event.key in keys) next=(index+keys[event.key]+chapters.length)%chapters.length;
-  else if(event.key==='Home')next=0;
-  else if(event.key==='End')next=chapters.length-1;
-  else return;
-  event.preventDefault();setActive(chapters[next].id);
-  event.currentTarget.parentElement.children[next].focus();
- }
- return <><a className="skip" href="#work">Skip to portfolio</a><div className="workspace">
- <aside className="profile"><div className="profile-top"><span className="monogram">nd<span>.</span></span><span className="overline">Creative portfolio</span></div>
- <div className="profile-intro"><div className="portrait-scene">{portrait&&<img data-protected-asset draggable="false" className="avatar" src={asset(portrait.src)} alt="Nisala Dineth"/>}<span className="floating-tile tile-design" aria-hidden="true"><Icon name="design" /></span><span className="floating-tile tile-photo" aria-hidden="true"><Icon name="photography" /></span><span className="floating-tile tile-video" aria-hidden="true"><Icon name="motion" /></span></div><div className="specialties"><span>Design</span><span>Photo</span><span>Video</span></div><h1>Nisala <br/>Dineth<span>.</span></h1><p className="role">Designer. Editor.<br/>Visual storyteller.</p><p className="bio">I shape identities, refine images, and bring stories into motion.</p></div>
- <div className="profile-bottom"><p className="overline">Have a project in mind?</p><a className="contact" href="https://mail.google.com/mail/?view=cm&fs=1&to=nisaladineth2001%40gmail.com" target="_blank" rel="noreferrer"><Icon name="mail" /> Let’s collaborate <Icon name="arrow" /></a><a className="email" href="https://mail.google.com/mail/?view=cm&fs=1&to=nisaladineth2001%40gmail.com" target="_blank" rel="noreferrer">nisaladineth2001@gmail.com</a><a className="email" href="https://wa.me/94781279894" target="_blank" rel="noreferrer">WhatsApp: 0781279894</a></div>
- </aside>
- <main className="work-panel" id="work"><header className="work-header"><div><p className="overline">A selection of what I do</p><h2>Selected <span>work.</span></h2></div><span className="edition">2026 <span>©</span></span></header>
- <div className="collection-bar"><div role="tablist" aria-label="Work disciplines">{chapters.map((c,i)=><button key={c.id} id={`tab-${c.id}`} role="tab" aria-selected={active===c.id} aria-controls={`panel-${c.id}`} tabIndex={active===c.id?0:-1} onClick={()=>setActive(c.id)} onKeyDown={e=>selectTab(e,i)}><Icon name={c.id} />{c.id==='design'?'Design':c.id==='photography'?'Photo':c.id==='motion'?'Video':c.title}<span>{String(projects.filter(p=>p.category===c.category).length).padStart(2,'0')}</span></button>)}</div></div>
- <div id={`panel-${active}`} role="tabpanel" aria-labelledby={`tab-${active}`}><Chapter key={active} chapter={chapter}/></div>
- <footer><span>Thoughtfully made. Personally selected.</span><span>Design / Image / Motion</span></footer>
- </main></div></>;
-}
-
-
