@@ -42,3 +42,9 @@
 @media(max-width:1100px){.media-grid{column-count:3;column-width:180px}}
 @media(max-width:720px){.media-grid{column-count:2;column-width:140px;column-gap:8px}.gallery-tile{margin-bottom:8px}.gallery-tile-media{height:clamp(160px,48vw,230px);padding:7px}.viewer{max-height:calc(100dvh - 24px);padding:14px}.viewer-stage{min-height:min(42dvh,420px);max-height:62dvh;padding:10px}.viewer-stage img{max-height:58dvh}.viewer-stage iframe{height:58dvh}}
 @media(min-width:430px) and (max-width:720px){.media-grid{column-count:3;column-width:140px}}
+
+/* The project strip has its own compact frame; do not inherit gallery preview heights. */
+.viewer-strip .gallery-tile-media{position:relative;inset:auto;height:100%;min-height:0;aspect-ratio:auto;padding:0;background:#171a16}
+.viewer-strip .gallery-tile-media img{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain}
+.viewer-strip .gallery-tile-media.video img{object-fit:cover}
+.viewer-strip .media-play{width:22px;height:22px;font-size:8px}
