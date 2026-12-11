@@ -223,6 +223,43 @@
     ]
   },
   {
+    "id": "Graphic design/Tuition Class Series Flyers",
+    "title": "Tuition Class Series Flyers",
+    "category": "Graphic design",
+    "files": [
+      {
+        "src": "work/Flyers/Grade 6 Final.jpg",
+        "name": "Grade 6 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Flyers/Grade 7 Final.jpg",
+        "name": "Grade 7 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Flyers/Grade 8 Final.jpg",
+        "name": "Grade 8 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Flyers/Grade 9 Final.jpg",
+        "name": "Grade 9 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Flyers/Grade 10 Final.jpg",
+        "name": "Grade 10 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Flyers/Grade 11 Final.jpg",
+        "name": "Grade 11 Final",
+        "type": "image"
+      }
+    ]
+  },
+  {
     "id": "Video editing/Background loop created for GrandMaster",
     "title": "Background loop created for GrandMaster",
     "category": "Video editing",

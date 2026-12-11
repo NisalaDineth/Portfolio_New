@@ -11,6 +11,7 @@ const details = {
   'Wrist Band Designs': ['MITians', 'Merchandise', 'One identity explored across three wristband colourways.'],
   'Document cover designs': ['TEDx UoK', 'Editorial', 'A proposal cover using bold scale, red-on-black contrast, and clear hierarchy.'],
   'Sahasra ticket design': ['Sahasra', 'Print design', 'Three ticket artboards exploring a bold event identity and a clear, print-ready layout.'],
+  'Tuition Class Series Flyers': ['Tuition class series', 'Flyers', 'A grade-by-grade flyer series created for a tuition class, from Grade 6 through Grade 11.'],
   'Graduation Photography': ['Graduation portraits', 'Portraits', 'A portrait series exploring natural colour, soft backgrounds, and selective colour.'],
   'Self portrait edit': ['A study in light', 'Portraits', 'A personal portrait edit with warm highlights, deep shadows, and considered colour treatment.'],
   'Needs Campus Student Portal launch video - SaaS project demonstration': ['Needs Campus', 'Product film', 'A launch video introducing a student portal through a product demonstration.'],

@@ -35,6 +35,30 @@ async function walk(directory) {
  }
 }
 await walk(root);
+// Flyer artwork is already prepared in public/work and is not part of the
+// source-media tree, so keep it in the generated gallery when present.
+try {
+ const flyerDirectory = path.resolve('public/work/Flyers');
+ const flyerFiles = (await readdir(flyerDirectory, { withFileTypes: true }))
+  .filter((item) => item.isFile() && ['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(path.extname(item.name).toLowerCase()))
+  .map((item) => item.name)
+  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
+ if (flyerFiles.length) {
+  const title = 'Tuition Class Series Flyers';
+  groups.set(`Graphic design/${title}`, {
+   id: `Graphic design/${title}`,
+   title,
+   category: 'Graphic design',
+   files: flyerFiles.map((name) => ({
+    src: `work/Flyers/${name}`,
+    name: path.basename(name, path.extname(name)),
+    type: 'image',
+   })),
+  });
+ }
+} catch {
+ // Flyers are optional local artwork; omit the collection when it is absent.
+}
 for (const [title,youtubeId] of Object.entries(youtubeVideos)) {
  const key = `Video editing/${title}`;
  if (!groups.has(key)) groups.set(key, { id:key,title,category:'Video editing',files:[{ src:null, name:title, type:'video', youtubeId }] });
