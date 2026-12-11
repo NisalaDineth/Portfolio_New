@@ -14,7 +14,8 @@ async function walk(directory) {
   const relative = path.relative(root,file).split(path.sep).join('/');
   const parts = relative.split('/');
   const category = categories[parts[0]] || 'Other work';
-  const title = parts.length > 2 ? parts[1] : path.basename(file,ext);
+ const folderTitle = parts.length > 2 ? parts[1] : path.basename(file,ext);
+ const title = folderTitle === 'Flyers' ? 'Tuition Class Series Flyers' : folderTitle;
   const key = `${category}/${title}`;
   const safeSahasraSrc = `sahasra/${path.basename(file).replace(/[^a-zA-Z0-9._-]/g, '-')}`;
   if (['.mp4', '.webm'].includes(ext)) {
@@ -35,30 +36,8 @@ async function walk(directory) {
  }
 }
 await walk(root);
-// Flyer artwork is already prepared in public/work and is not part of the
-// source-media tree, so keep it in the generated gallery when present.
-try {
- const flyerDirectory = path.resolve('public/work/Flyers');
- const flyerFiles = (await readdir(flyerDirectory, { withFileTypes: true }))
-  .filter((item) => item.isFile() && ['.jpg', '.jpeg', '.png', '.webp', '.avif'].includes(path.extname(item.name).toLowerCase()))
-  .map((item) => item.name)
-  .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
- if (flyerFiles.length) {
-  const title = 'Tuition Class Series Flyers';
-  groups.set(`Graphic design/${title}`, {
-   id: `Graphic design/${title}`,
-   title,
-   category: 'Graphic design',
-   files: flyerFiles.map((name) => ({
-    src: `work/Flyers/${name}`,
-    name: path.basename(name, path.extname(name)),
-    type: 'image',
-   })),
-  });
- }
-} catch {
- // Flyers are optional local artwork; omit the collection when it is absent.
-}
+const flyerEntry = groups.get('Graphic design/Tuition Class Series Flyers');
+if (flyerEntry) flyerEntry.files.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }));
 for (const [title,youtubeId] of Object.entries(youtubeVideos)) {
  const key = `Video editing/${title}`;
  if (!groups.has(key)) groups.set(key, { id:key,title,category:'Video editing',files:[{ src:null, name:title, type:'video', youtubeId }] });

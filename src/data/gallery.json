@@ -112,6 +112,43 @@
     ]
   },
   {
+    "id": "Graphic design/Tuition Class Series Flyers",
+    "title": "Tuition Class Series Flyers",
+    "category": "Graphic design",
+    "files": [
+      {
+        "src": "work/Graphic Designs/Flyers/Grade 6 Final.jpg",
+        "name": "Grade 6 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Graphic Designs/Flyers/Grade 7 Final.jpg",
+        "name": "Grade 7 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Graphic Designs/Flyers/Grade 8 Final.jpg",
+        "name": "Grade 8 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Graphic Designs/Flyers/Grade 9 Final.jpg",
+        "name": "Grade 9 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Graphic Designs/Flyers/Grade 10 Final.jpg",
+        "name": "Grade 10 Final",
+        "type": "image"
+      },
+      {
+        "src": "work/Graphic Designs/Flyers/Grade 11 Final.jpg",
+        "name": "Grade 11 Final",
+        "type": "image"
+      }
+    ]
+  },
+  {
     "id": "Graphic design/Sahasra ticket design",
     "title": "Sahasra ticket design",
     "category": "Graphic design",
@@ -218,43 +255,6 @@
       {
         "src": "previews/Graphic Designs/Tomorrow Band Packages/Package G.jpg.jpg",
         "name": "Package G",
-        "type": "image"
-      }
-    ]
-  },
-  {
-    "id": "Graphic design/Tuition Class Series Flyers",
-    "title": "Tuition Class Series Flyers",
-    "category": "Graphic design",
-    "files": [
-      {
-        "src": "work/Flyers/Grade 6 Final.jpg",
-        "name": "Grade 6 Final",
-        "type": "image"
-      },
-      {
-        "src": "work/Flyers/Grade 7 Final.jpg",
-        "name": "Grade 7 Final",
-        "type": "image"
-      },
-      {
-        "src": "work/Flyers/Grade 8 Final.jpg",
-        "name": "Grade 8 Final",
-        "type": "image"
-      },
-      {
-        "src": "work/Flyers/Grade 9 Final.jpg",
-        "name": "Grade 9 Final",
-        "type": "image"
-      },
-      {
-        "src": "work/Flyers/Grade 10 Final.jpg",
-        "name": "Grade 10 Final",
-        "type": "image"
-      },
-      {
-        "src": "work/Flyers/Grade 11 Final.jpg",
-        "name": "Grade 11 Final",
         "type": "image"
       }
     ]
